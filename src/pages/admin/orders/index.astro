@@ -1,0 +1,67 @@
+---
+import AdminLayout from "~/layouts/AdminLayout.astro";
+import { db, listOrders } from "~/lib/db";
+import { formatPrice, formatDate } from "~/lib/format";
+import { t } from "~/lib/i18n";
+
+const orders = await listOrders(db(Astro.locals));
+
+const statusClass: Record<string, string> = {
+  pending: "bg-amber-50 text-amber-800",
+  confirmed: "bg-blue-50 text-blue-800",
+  delivered: "bg-emerald-50 text-emerald-800",
+  cancelled: "bg-cream-200 text-ink-500",
+};
+---
+
+<AdminLayout title={`${t.admin.orders} · ${t.brand}`}>
+  <h1 class="mb-6 text-3xl">{t.admin.orders}</h1>
+
+  <div class="overflow-x-auto rounded-lg border border-line-100 bg-cream-50">
+    <table class="min-w-full divide-y divide-line-100 text-sm">
+      <thead class="bg-cream-100 text-left text-xs uppercase tracking-wide text-ink-500">
+        <tr>
+          <th class="px-4 py-3">#</th>
+          <th class="px-4 py-3">{t.admin.columnDate}</th>
+          <th class="px-4 py-3">{t.admin.columnCustomer}</th>
+          <th class="px-4 py-3">{t.admin.columnTotal}</th>
+          <th class="px-4 py-3">{t.admin.columnPayment}</th>
+          <th class="px-4 py-3">{t.admin.columnStatus}</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line-100">
+        {orders.length === 0 ? (
+          <tr>
+            <td colspan="7" class="px-4 py-10 text-center text-ink-500">
+              {t.admin.noOrders}
+            </td>
+          </tr>
+        ) : (
+          orders.map((o) => (
+            <tr>
+              <td class="px-4 py-3 font-mono text-xs">#{o.id}</td>
+              <td class="px-4 py-3 text-ink-500">{formatDate(o.created_at)}</td>
+              <td class="px-4 py-3">
+                <div class="font-medium">{o.customer_name}</div>
+                <div class="text-xs text-ink-500">{o.customer_email}</div>
+              </td>
+              <td class="px-4 py-3">{formatPrice(o.total_cents)}</td>
+              <td class="px-4 py-3 text-ink-500 capitalize">
+                {t.admin.paymentMethods[o.payment_method] ?? o.payment_method}
+              </td>
+              <td class="px-4 py-3">
+                <span class={`rounded-full px-2 py-0.5 text-xs capitalize ${statusClass[o.status] ?? "bg-cream-200 text-ink-500"}`}>
+                  {t.admin.statuses[o.status] ?? o.status}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <a href={`/admin/orders/${o.id}`} class="text-ink-700 hover:text-clay-700 hover:underline">{t.admin.view}</a>
+              </td>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  </div>
+</AdminLayout>

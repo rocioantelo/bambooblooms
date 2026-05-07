@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local `astro dev` / `wrangler pages dev`
+ADMIN_PASSWORD_HASH=
+SESSION_SECRET=
+SITE_URL=http://localhost:4321

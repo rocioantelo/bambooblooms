@@ -1,0 +1,138 @@
+---
+import type { Product } from "~/lib/db";
+import { t } from "~/lib/i18n";
+
+type Props = {
+  action: string;
+  method?: "POST" | "PUT";
+  product?: Product;
+  submitLabel: string;
+  showDelete?: boolean;
+  deleteAction?: string;
+};
+
+const {
+  action,
+  method = "POST",
+  product,
+  submitLabel,
+  showDelete = false,
+  deleteAction,
+} = Astro.props;
+
+const overrideMethod = method !== "POST" ? method : null;
+const priceEuros = product != null ? (product.price_cents / 100).toFixed(2) : "";
+---
+
+<form method="POST" action={action} class="space-y-6">
+  {overrideMethod && <input type="hidden" name="_method" value={overrideMethod} />}
+
+  <div class="grid gap-5 md:grid-cols-2">
+    <div>
+      <label class="block text-sm font-medium text-ink-700" for="name">{t.admin.productName}</label>
+      <input
+        id="name"
+        name="name"
+        required
+        value={product?.name ?? ""}
+        class="mt-1 w-full rounded-md border border-line-200 bg-cream-50 px-3 py-2 focus:border-clay-500 focus:outline-none"
+      />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-ink-700" for="slug">{t.admin.productSlug}</label>
+      <input
+        id="slug"
+        name="slug"
+        required
+        pattern="[a-z0-9-]+"
+        value={product?.slug ?? ""}
+        class="mt-1 w-full rounded-md border border-line-200 bg-cream-50 px-3 py-2 font-mono text-sm focus:border-clay-500 focus:outline-none"
+      />
+      <p class="mt-1 text-xs text-ink-500">{t.admin.productSlugHelp}</p>
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-ink-700" for="description">{t.admin.productDescription}</label>
+    <textarea
+      id="description"
+      name="description"
+      rows="5"
+      class="mt-1 w-full rounded-md border border-line-200 bg-cream-50 px-3 py-2 focus:border-clay-500 focus:outline-none"
+    >{product?.description ?? ""}</textarea>
+  </div>
+
+  <div class="grid gap-5 md:grid-cols-3">
+    <div>
+      <label class="block text-sm font-medium text-ink-700" for="price">{t.admin.productPrice}</label>
+      <input
+        id="price"
+        name="price"
+        type="number"
+        min="0"
+        step="0.01"
+        required
+        value={priceEuros}
+        class="mt-1 w-full rounded-md border border-line-200 bg-cream-50 px-3 py-2 focus:border-clay-500 focus:outline-none"
+      />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-ink-700" for="stock">{t.admin.productStock}</label>
+      <input
+        id="stock"
+        name="stock"
+        type="number"
+        min="0"
+        step="1"
+        required
+        value={product?.stock ?? 0}
+        class="mt-1 w-full rounded-md border border-line-200 bg-cream-50 px-3 py-2 focus:border-clay-500 focus:outline-none"
+      />
+    </div>
+    <div class="flex items-end">
+      <label class="inline-flex items-center gap-2">
+        <input
+          type="checkbox"
+          name="active"
+          value="1"
+          checked={product == null || product.active === 1}
+          class="h-4 w-4 rounded border-line-200"
+        />
+        <span class="text-sm">{t.admin.productActive}</span>
+      </label>
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-ink-700" for="image_url">{t.admin.productImage}</label>
+    <input
+      id="image_url"
+      name="image_url"
+      type="url"
+      value={product?.image_url ?? ""}
+      placeholder="https://…"
+      class="mt-1 w-full rounded-md border border-line-200 bg-cream-50 px-3 py-2 focus:border-clay-500 focus:outline-none"
+    />
+    <p class="mt-1 text-xs text-ink-500">{t.admin.productImageHelp}</p>
+  </div>
+
+  <div class="flex items-center justify-between border-t border-line-100 pt-6">
+    <button
+      type="submit"
+      class="rounded-full bg-ink-900 px-5 py-2.5 text-sm tracking-wide text-cream-50 transition hover:bg-clay-700"
+    >
+      {submitLabel}
+    </button>
+    {showDelete && deleteAction && (
+      <button
+        type="submit"
+        formaction={deleteAction}
+        formmethod="POST"
+        class="text-sm text-red-700 hover:underline"
+        onclick={`return confirm('${t.admin.confirmDelete.replaceAll("'", "\\'")}');`}
+      >
+        {t.admin.deleteProduct}
+      </button>
+    )}
+  </div>
+</form>

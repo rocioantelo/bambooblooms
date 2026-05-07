@@ -1,0 +1,25 @@
+name = "bambooblooms"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./dist"
+
+[vars]
+SITE_URL = "https://bambooblooms.pages.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bambooblooms"
+# Replace with the id printed by `wrangler d1 create bambooblooms`
+database_id = "3f86ec44-9950-4761-aa71-5ab2459d288c"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "bambooblooms-images"
+
+# Secrets (set via `wrangler pages secret put <NAME>`):
+#   ADMIN_PASSWORD_HASH      - sha256 hex of admin password
+#   SESSION_SECRET           - random 32+ byte string for signing cookies
+# When you add online payments later, also set:
+#   STRIPE_SECRET_KEY
+#   STRIPE_WEBHOOK_SECRET

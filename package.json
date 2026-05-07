@@ -1,0 +1,30 @@
+{
+  "name": "bambooblooms",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler pages dev ./dist",
+    "deploy": "astro build && wrangler pages deploy ./dist",
+    "astro": "astro",
+    "db:migrate:local": "wrangler d1 migrations apply bambooblooms --local",
+    "db:migrate:remote": "wrangler d1 migrations apply bambooblooms --remote",
+    "db:seed:local": "wrangler d1 execute bambooblooms --local --file=./db/seed.sql",
+    "db:seed:remote": "wrangler d1 execute bambooblooms --remote --file=./db/seed.sql",
+    "db:console:local": "wrangler d1 execute bambooblooms --local --command",
+    "hash-password": "node scripts/hash-password.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.0.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^5.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^3.99.0"
+  }
+}

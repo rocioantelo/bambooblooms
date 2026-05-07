@@ -1,0 +1,70 @@
+---
+import "~/styles/global.css";
+import { t } from "~/lib/i18n";
+
+type Props = {
+  title?: string;
+  description?: string;
+};
+
+const { title = t.brand, description = t.tagline } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body class="min-h-screen">
+    <header class="border-b border-cream-200 bg-cream-50/90 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <a href="/" class="font-display text-2xl tracking-tight text-ink-900">
+          {t.brand}
+        </a>
+        <nav class="flex items-center gap-8 text-sm tracking-wide text-ink-700">
+          <a href="/products" class="hover:text-clay-700">{t.nav.shop}</a>
+          <a href="/cart" id="cart-link" class="hover:text-clay-700">{t.nav.cart}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-6 py-14">
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t border-cream-200">
+      <div class="mx-auto max-w-6xl px-6 py-8 text-sm text-ink-500">
+        © {new Date().getFullYear()} {t.brand}
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const link = document.getElementById("cart-link");
+        if (!link) return;
+        const base = link.textContent;
+        function update() {
+          try {
+            const cart = JSON.parse(localStorage.getItem("bb_cart") || "[]");
+            const n = cart.reduce((s, i) => s + (i.qty || 0), 0);
+            link.textContent = n > 0 ? `${base} (${n})` : base;
+          } catch {
+            link.textContent = base;
+          }
+        }
+        update();
+        window.addEventListener("storage", update);
+        window.addEventListener("bb:cart-changed", update);
+      })();
+    </script>
+  </body>
+</html>

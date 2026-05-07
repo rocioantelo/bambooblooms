@@ -1,0 +1,16 @@
+---
+import AdminLayout from "~/layouts/AdminLayout.astro";
+import ProductForm from "~/components/ProductForm.astro";
+import { t } from "~/lib/i18n";
+---
+
+<AdminLayout title={`${t.admin.newProduct} · ${t.brand}`}>
+  <a href="/admin/products" class="mb-4 inline-block text-sm text-ink-500 hover:text-clay-700">
+    {t.admin.backToProducts}
+  </a>
+  <h1 class="mb-8 text-3xl">{t.admin.newProduct}</h1>
+
+  <div class="rounded-lg border border-line-100 bg-cream-50 p-7">
+    <ProductForm action="/api/admin/products" submitLabel={t.admin.create} />
+  </div>
+</AdminLayout>

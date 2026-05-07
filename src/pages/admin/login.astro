@@ -1,0 +1,43 @@
+---
+import "~/styles/global.css";
+import { t } from "~/lib/i18n";
+
+const error = Astro.url.searchParams.get("error");
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.admin.signIn} · {t.brand}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body class="min-h-screen bg-cream-100">
+    <main class="mx-auto flex min-h-screen max-w-sm items-center justify-center px-6">
+      <form method="POST" action="/api/admin/login" class="w-full space-y-5 rounded-lg border border-line-100 bg-cream-50 p-7">
+        <h1 class="font-display text-2xl">{t.admin.signIn}</h1>
+        <div>
+          <label for="password" class="block text-sm font-medium text-ink-700">{t.admin.password}</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            autofocus
+            class="mt-1 w-full rounded-md border border-line-200 bg-cream-50 px-3 py-2 focus:border-clay-500 focus:outline-none"
+          />
+        </div>
+        {error && <p class="text-sm text-red-700">{t.admin.invalidPassword}</p>}
+        <button class="w-full rounded-full bg-ink-900 px-4 py-2.5 text-sm tracking-wide text-cream-50 hover:bg-clay-700">
+          {t.admin.signIn}
+        </button>
+      </form>
+    </main>
+  </body>
+</html>
